@@ -1,4 +1,4 @@
-# 睡觉神器（shui-jue-shen-qi）
+# 睡觉神器（shui-jiao-shen-qi）
 
 睡觉神器：帮助舍不得睡的人完成关机仪式、助眠呼吸与睡前听单跳转。
 
@@ -10,7 +10,7 @@
 
 ## 在线访问
 
-打开 GitHub Pages 直达链接即可使用：https://xuaistudio.github.io/shui-jue-shen-qi/
+打开 GitHub Pages 直达链接即可使用：https://xuaistudio.github.io/shui-jiao-shen-qi/
 
 也可以克隆本仓库后，直接用浏览器打开根目录的 `index.html`。
 
