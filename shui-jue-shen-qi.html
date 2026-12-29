@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>睡觉神器 · 关机仪式</title>
+<meta name="description" content="舍不得睡、睡不着时打开：关机仪式、助眠呼吸与单调声、邪修助眠法，还有 ASMR、枯燥专业课、音乐、播客与有声读物的催眠搜索入口。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+  /* 设计系统：低饱和夜色 + 单一强调色（月光沙），层级靠字号/字重/留白，不靠描边和发光 */
+  :root{
+    --bg:#0d1017;
+    --surface:#161b25;
+    --surface-2:#1e2532;
+    --ink:#edeae3;
+    --muted:#a6aeba;
+    --faint:#848d9d;
+    --accent:#d8c39a;
+    --accent-ink:#241c0f;
+    --blue:#9fb6d9;
+    --sage:#a3c2ab;
+    --clay:#d3a28c;
+    --line:rgba(237,234,227,.08);
+    --r-card:24px;
+    --r-ctl:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--ink); overflow:hidden;
+    font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:16px; line-height:1.6;
+    background:
+      radial-gradient(720px 420px at 50% -160px, rgba(159,182,217,.09), transparent 70%),
+      linear-gradient(180deg,#10141d 0%, var(--bg) 42%);
+  }
+  #dimOverlay{position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:60; transition:opacity .4s}
+  h1,h2,h3{font-family:"Noto Serif SC",serif; font-weight:600; margin:0; letter-spacing:.01em}
+  p{margin:0}
+  button{font:inherit; cursor:pointer; min-height:44px; color:inherit; background:none; border:none; padding:0}
+  input,textarea{font:inherit}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px}
+
+  /* ---------- 骨架 ---------- */
+  .app{position:relative; z-index:1; height:100dvh; max-width:680px; margin:0 auto;
+    display:flex; flex-direction:column; padding:0 24px}
+  .topbar{display:flex; align-items:center; gap:10px; padding:18px 0 6px; flex:0 0 auto}
+  .topbar .brand{display:flex; align-items:center; gap:9px; color:var(--muted); font-size:14px; letter-spacing:.14em}
+  .topbar .brand svg{width:20px; height:20px; stroke:var(--accent); fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+  .topbar .spacer{flex:1}
+  .mini-clock{font-variant-numeric:tabular-nums; font-size:14px; color:var(--faint)}
+  .lights-top{background:var(--surface); color:var(--muted); border-radius:999px;
+    padding:8px 18px; font-size:14px; min-height:40px; transition:color .25s, background .25s}
+  .lights-top:active{background:var(--surface-2); color:var(--ink)}
+
+  .stage{position:relative; flex:1 1 auto; min-height:0}
+  .screen{position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+    scrollbar-width:none; padding:20px 0 24px; display:none}
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{display:block; animation:screenIn .38s ease-out}
+  @keyframes screenIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+  .screen-inner{min-height:100%; display:flex; flex-direction:column}
+  .screen-inner.center{justify-content:safe center}
+
+  /* 底部导航：悬浮毛玻璃，选中态只用一层淡底 */
+  .bottomnav{flex:0 0 auto; display:flex; gap:2px;
+    margin:8px 0 calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:rgba(22,27,37,.88); border:1px solid var(--line);
+    border-radius:28px; padding:6px; backdrop-filter:blur(16px)}
+  .nav-btn{flex:1; border-radius:22px; padding:8px 2px 6px;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--faint); font-size:12px; transition:color .25s, background .25s; min-height:54px}
+  .nav-btn svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+  .nav-btn.on{color:var(--accent); background:rgba(216,195,154,.12)}
+
+  /* ---------- 通用组件 ---------- */
+  .eyebrow{color:var(--faint); font-size:12px; letter-spacing:.22em; margin-bottom:10px}
+  h1{font-size:34px; line-height:1.35}
+  h1 .hl{color:var(--accent)}
+  h2{font-size:30px; line-height:1.35}
+  .sub{color:var(--muted); font-size:15px; line-height:1.7; margin-top:10px; max-width:34em}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card); padding:22px}
+  .btn{background:var(--accent); color:var(--accent-ink); border-radius:999px;
+    padding:13px 28px; font-weight:700; font-size:16px; transition:transform .15s, opacity .2s}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:var(--surface); color:var(--ink); font-weight:500}
+  .btn.big{width:100%; padding:16px; border-radius:20px}
+  .hint{color:var(--muted); font-size:14px; line-height:1.7}
+
+  /* 分段控件（iOS 式）：容器一层底，选中项浮起 */
+  .segmented{display:flex; gap:2px; background:var(--surface); border-radius:var(--r-ctl); padding:4px}
+  .segmented button{flex:1; border-radius:12px; padding:10px 4px; color:var(--faint);
+    font-size:14px; font-weight:500; transition:all .25s; line-height:1.4}
+  .segmented button.on{background:var(--surface-2); color:var(--ink);
+    box-shadow:0 2px 10px rgba(0,0,0,.28)}
+  .segmented button .n{display:block; font-size:11px; color:var(--faint); letter-spacing:.18em; margin-bottom:1px}
+  .segmented button.on .n{color:var(--accent)}
+  .segmented button.done{color:var(--sage)}
+
+  /* ---------- 1 现在 ---------- */
+  .sleep-card{margin-top:26px; padding:6px 22px}
+  .sleep-row{display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:16px 0; border-bottom:1px solid var(--line)}
+  .sleep-row .label{color:var(--muted); font-size:15px}
+  .clock{font-size:34px; font-weight:500; line-height:1.15; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .clock-sec{font-size:17px; color:var(--faint)}
+  input[type="time"]{background:var(--surface-2); color:var(--ink); border:none;
+    border-radius:12px; padding:9px 12px; font-size:19px; font-variant-numeric:tabular-nums;
+    min-height:46px; width:158px; max-width:48vw; text-align:center}
+  .verdict{padding:16px 0 4px; color:var(--muted); font-size:15px; line-height:1.7}
+  .verdict b{color:var(--accent); font-weight:700}
+  .cycles{display:grid; grid-template-columns:repeat(4,1fr); padding:14px 0 18px}
+  .cycle{text-align:center; padding:0 2px}
+  .cycle + .cycle{border-left:1px solid var(--line)}
+  .cycle .t{font-size:19px; font-weight:500; font-variant-numeric:tabular-nums}
+  .cycle .d{font-size:12px; color:var(--faint); margin-top:3px; line-height:1.5}
+  .cycle.best .t{color:var(--accent)}
+  .cycle.best .d{color:var(--accent)}
+  .trap{margin-top:18px; display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; justify-content:space-between}
+  .trap p{color:var(--faint); font-size:13.5px; line-height:1.65; flex:1 1 200px}
+  .trap p b{color:var(--clay); font-weight:500}
+  .trap-btn{color:var(--clay); border:1px solid rgba(211,162,140,.45); border-radius:999px;
+    padding:9px 20px; font-size:14px; flex:0 0 auto; transition:background .2s}
+  .trap-btn:active{background:rgba(211,162,140,.12)}
+  .trap-count{font-size:13.5px; color:var(--muted); width:100%}
+  .trap-count b{color:var(--clay); font-weight:700}
+  .home-actions{margin-top:24px; display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:10px}
+  .home-actions .btn{border-radius:20px; padding:15px 6px; font-size:15.5px; white-space:nowrap}
+  .truth-link{margin-top:16px; align-self:center; color:var(--faint); font-size:14px;
+    text-decoration:underline; text-underline-offset:5px; text-decoration-color:rgba(132,141,157,.5)}
+
+  /* ---------- 2 关机仪式 ---------- */
+  .stepper{margin:24px 0 16px}
+  .panel{display:none; animation:panelIn .35s ease-out}
+  .panel.on{display:block}
+  @keyframes panelIn{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .panel h3{font-size:21px; margin-bottom:6px}
+  .panel .hint{margin-bottom:18px}
+  .todo-inputs{display:grid; gap:12px}
+  .todo-row{display:flex; align-items:center; gap:14px}
+  .todo-row .n{flex:0 0 24px; text-align:center; color:var(--accent);
+    font-family:"Noto Serif SC",serif; font-size:17px}
+  .todo-row input{flex:1; min-width:0; background:var(--surface-2); border:none; color:var(--ink);
+    border-radius:14px; padding:14px 16px; font-size:16px; min-height:54px}
+  .todo-row input::placeholder, textarea::placeholder{color:var(--faint)}
+  textarea{width:100%; background:var(--surface-2); border:none; color:var(--ink);
+    border-radius:16px; padding:16px; font-size:16px; line-height:1.75; min-height:152px; resize:none}
+  .sealed{display:none; text-align:center; padding:26px 8px 8px; color:var(--muted)}
+  .seal-stamp{display:inline-grid; place-items:center; width:68px; height:68px; border-radius:50%;
+    border:1.5px solid var(--accent); color:var(--accent);
+    font-family:"Noto Serif SC",serif; font-size:17px; letter-spacing:.14em; text-indent:.14em;
+    margin-bottom:16px; animation:stampIn .5s cubic-bezier(.2,1.5,.4,1) forwards}
+  @keyframes stampIn{from{transform:scale(1.7) rotate(-12deg); opacity:0}to{transform:scale(1) rotate(-7deg); opacity:1}}
+  .sealed .big{font-family:"Noto Serif SC",serif; font-size:25px; color:var(--ink); margin-bottom:8px}
+  .checklist{display:grid}
+  .check-item{display:flex; align-items:center; gap:14px; text-align:left; width:100%;
+    padding:15px 2px; font-size:15.5px; line-height:1.55; color:var(--ink);
+    border-bottom:1px solid var(--line); min-height:56px}
+  .check-item:last-child{border-bottom:none}
+  .check-item .box{flex:0 0 26px; height:26px; border-radius:50%;
+    border:1.5px solid rgba(132,141,157,.65); display:grid; place-items:center;
+    color:transparent; font-size:14px; font-weight:700; transition:all .25s}
+  .check-item.done{color:var(--faint)}
+  .check-item.done .box{background:var(--sage); border-color:var(--sage); color:#14231a}
+  .check-item.done .txt{text-decoration:line-through; text-decoration-color:rgba(132,141,157,.6)}
+  .ritual-bar{height:5px; background:var(--surface-2); border-radius:99px; overflow:hidden; margin-top:18px}
+  .ritual-bar i{display:block; height:100%; width:0; background:var(--sage); border-radius:99px; transition:width .5s ease-out}
+  .ritual-done{display:none; margin-top:16px; text-align:center; color:var(--sage); font-size:15px}
+  .panel-nav{display:flex; gap:10px; margin-top:16px}
+  .panel-nav .btn{flex:1; border-radius:20px; padding:15px}
+  .panel-nav .btn.ghost{flex:0 0 112px}
+
+  /* ---------- 3 助眠舱 ---------- */
+  .tool-switch{margin:24px 0 16px}
+  .tool{display:none; animation:panelIn .35s ease-out}
+  .tool.on{display:block}
+  .tool h3{font-size:21px; margin-bottom:6px; text-align:center}
+  .tool .hint{text-align:center}
+  .breath-stage{display:grid; place-items:center; padding:24px 0 8px}
+  .breath-circle{width:min(216px,60vw); height:min(216px,60vw); border-radius:50%;
+    background:radial-gradient(circle at 42% 38%, #e9dcbc, #cdbb93 58%, #a9b4c8);
+    display:grid; place-items:center; text-align:center;
+    transform:scale(.74); transition:transform 4s ease-in-out}
+  .breath-word{font-family:"Noto Serif SC",serif; font-size:27px; color:#2b2314}
+  .breath-count{font-size:14px; color:#6b5c3d; font-variant-numeric:tabular-nums; min-height:1.5em}
+  .meta{text-align:center; color:var(--faint); font-size:13.5px; margin-top:14px; min-height:1.6em; line-height:1.65}
+  .center-row{display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap}
+  .sound-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:20px}
+  .sound-btn{background:var(--surface-2); border:1.5px solid transparent; color:var(--ink);
+    border-radius:18px; padding:20px 6px 16px; font-size:16px; font-weight:500;
+    display:flex; flex-direction:column; align-items:center; gap:8px; transition:all .25s}
+  .sound-btn svg{width:26px; height:26px; stroke:var(--muted); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:stroke .25s}
+  .sound-btn small{font-weight:400; color:var(--faint); font-size:12px}
+  .sound-btn.on{border-color:rgba(216,195,154,.65); background:rgba(216,195,154,.10); color:var(--accent)}
+  .sound-btn.on svg{stroke:var(--accent)}
+  .slider-row{display:flex; align-items:center; gap:14px; margin-top:20px; color:var(--faint); font-size:13.5px}
+  .slider-row input[type="range"]{flex:1; accent-color:var(--accent); height:36px; min-width:0}
+  .timer-seg{margin-top:14px}
+  .count-num{font-family:"Noto Serif SC",serif; font-size:clamp(80px,22vw,112px); text-align:center;
+    color:var(--blue); font-variant-numeric:tabular-nums; line-height:1.3; padding:14px 0 2px; transition:opacity .8s}
+  .dim-moon{width:96px; height:96px; border-radius:50%; margin:26px auto 8px;
+    background:radial-gradient(circle at 40% 38%, #efe3c4, #d8c39a 62%, #b39d72)}
+  .cabin-lights{margin-top:16px}
+
+  /* ---------- 4 邪修牌组 ---------- */
+  .deck-card{display:none; background:var(--surface); border:1px solid var(--line);
+    border-radius:28px; padding:28px; margin-top:24px; min-height:336px; flex-direction:column}
+  .deck-card.on{display:flex; animation:cardIn .4s ease-out}
+  .deck-card.from-left{animation-name:cardInLeft}
+  @keyframes cardIn{from{opacity:0; transform:translateX(36px)}to{opacity:1; transform:none}}
+  @keyframes cardInLeft{from{opacity:0; transform:translateX(-36px)}to{opacity:1; transform:none}}
+  .evidence{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--sage); letter-spacing:.06em}
+  .evidence::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor}
+  .evidence.weak{color:var(--clay)}
+  .evidence.play{color:var(--accent)}
+  .deck-card h3{font-size:24px; line-height:1.45; margin:16px 0 8px}
+  .deck-card .for{color:var(--accent); font-size:14px; margin-bottom:14px}
+  .deck-card p{color:var(--muted); font-size:15.5px; line-height:1.85}
+  .deck-card p b{color:var(--ink); font-weight:500}
+  .deck-nav{display:flex; align-items:center; gap:14px; margin-top:18px}
+  .deck-arrow{flex:0 0 50px; height:50px; border-radius:50%; background:var(--surface);
+    color:var(--ink); font-size:18px; display:grid; place-items:center; transition:opacity .2s}
+  .deck-arrow:disabled{opacity:.28}
+  .dots{flex:1; display:flex; justify-content:center; gap:7px}
+  .dots i{width:7px; height:7px; border-radius:99px; background:rgba(166,174,186,.28); transition:all .3s}
+  .dots i.on{width:22px; background:var(--accent)}
+  .deck-count{text-align:center; color:var(--faint); font-size:12.5px; margin-top:12px; font-variant-numeric:tabular-nums}
+  .shuffle-word{font-family:"Noto Serif SC",serif; font-size:clamp(46px,13vw,62px); text-align:center;
+    color:var(--accent); letter-spacing:.18em; text-indent:.18em; margin:18px 0 8px; min-height:1.35em}
+  .shuffle-hint{text-align:center; color:var(--muted); font-size:14px; line-height:1.75; min-height:3.4em}
+  details.fineprint{margin-top:20px; color:var(--faint); font-size:13px; line-height:1.85}
+  details.fineprint summary{cursor:pointer; color:var(--muted); font-size:13px; text-align:center; list-style:none}
+  details.fineprint summary::-webkit-details-marker{display:none}
+
+  /* ---------- 5 听点什么 ---------- */
+  .platform-seg{margin:24px 0 14px}
+  .cat-pills{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
+  .cat-pill{background:var(--surface); color:var(--muted); border-radius:999px;
+    padding:10px 2px; font-size:14px; transition:all .25s; min-height:46px; white-space:nowrap}
+  .cat-pill.on{background:var(--accent); color:var(--accent-ink); font-weight:700}
+  .cat-hint{color:var(--faint); font-size:13.5px; line-height:1.7; margin:16px 2px 12px; min-height:2.6em}
+  .listen-list{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-card);
+    padding:4px 20px; animation:panelIn .35s ease-out}
+  .listen-row{display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+    padding:11px 0; border-bottom:1px solid var(--line); min-height:54px}
+  .listen-row:last-child{border-bottom:none}
+  .listen-row .grow{flex:1; min-width:0}
+  .listen-row .t{display:block; font-size:16px; color:var(--ink); line-height:1.45}
+  .listen-row .d{display:block; font-size:12.5px; color:var(--faint); margin-top:2px; line-height:1.5}
+  .listen-row .chev{color:var(--faint); font-size:17px; flex:0 0 auto}
+  .listen-row:active .t{color:var(--accent)}
+  .custom-search{display:flex; gap:10px; margin-top:16px}
+  .custom-search input{flex:1; min-width:0; background:var(--surface); border:1px solid var(--line);
+    color:var(--ink); border-radius:999px; padding:12px 20px; font-size:16px; min-height:52px}
+  .custom-search input::placeholder{color:var(--faint)}
+  .search-note{color:var(--faint); font-size:13px; margin-top:16px; line-height:1.8}
+
+  /* ---------- 抽屉 / 提示 / 熄灯 ---------- */
+  .sheet-backdrop{position:fixed; inset:0; background:rgba(5,7,11,.62); z-index:54;
+    opacity:0; visibility:hidden; transition:all .35s}
+  .sheet-backdrop.open{opacity:1; visibility:visible}
+  .sheet{position:fixed; left:50%; bottom:0; z-index:55; width:min(680px,100%);
+    transform:translate(-50%,105%); transition:transform .42s cubic-bezier(.32,.72,.24,1);
+    background:#181e2a; border-top:1px solid var(--line);
+    border-radius:28px 28px 0 0; padding:14px 26px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-height:86dvh; overflow-y:auto; scrollbar-width:none}
+  .sheet::-webkit-scrollbar{display:none}
+  .sheet.open{transform:translate(-50%,0)}
+  .sheet-grab{width:40px; height:5px; border-radius:99px; background:rgba(166,174,186,.35); margin:0 auto 20px}
+  .sheet h3{font-size:23px; line-height:1.45; margin-bottom:10px}
+  .truth-card{animation:panelIn .35s ease-out}
+  .truth-card p{color:var(--muted); font-size:15.5px; line-height:1.85}
+  .truth-card p b{color:var(--ink); font-weight:500}
+  .truth-card .fix{margin-top:16px; padding-top:16px; border-top:1px solid var(--line)}
+  .morning-list{list-style:none; margin:18px 0 0; padding:0}
+  .morning-list li{display:flex; gap:14px; align-items:center; padding:14px 2px;
+    border-bottom:1px solid var(--line); font-size:16px}
+  .morning-list li:last-child{border-bottom:none}
+  .morning-list .n{color:var(--accent); font-family:"Noto Serif SC",serif; font-size:16px}
+  .morning-list li.empty{color:var(--faint)}
+  .sheet .btn.big{margin-top:22px}
+  #toast{position:fixed; left:50%; top:calc(66px + env(safe-area-inset-top,0px));
+    transform:translate(-50%,-12px); z-index:58;
+    background:#232c3d; color:var(--ink); border-radius:999px; padding:11px 22px;
+    font-size:14px; opacity:0; visibility:hidden; transition:all .35s;
+    max-width:88vw; text-align:center; box-shadow:0 14px 36px rgba(0,0,0,.4)}
+  #toast.show{opacity:1; visibility:visible; transform:translate(-50%,0)}
+  #lightsOut{position:fixed; inset:0; background:#05070b; z-index:80; display:none;
+    place-items:center; text-align:center; padding:24px}
+  #lightsOut.open{display:grid}
+  .lo-moon{width:52px; height:52px; border-radius:50%; margin:0 auto 30px;
+    background:radial-gradient(circle at 40% 38%, #efe3c4, #d8c39a 65%, #a98f62);
+    animation:loBreath 8s ease-in-out infinite}
+  @keyframes loBreath{0%,100%{transform:scale(.88); opacity:.7}50%{transform:scale(1.05); opacity:1}}
+  #loText{color:#98a2b5; font-family:"Noto Serif SC",serif; font-size:20px; line-height:2.05; transition:opacity 1.2s}
+  #loTimer{color:#454f63; font-size:13.5px; margin-top:20px; font-variant-numeric:tabular-nums}
+  #loExit{margin-top:48px; border:1px solid #262f42; color:#5d687e;
+    border-radius:999px; padding:10px 26px; font-size:14px}
+
+  @media (prefers-reduced-motion: reduce){
+    .lo-moon{animation:none}
+    .screen.active,.panel,.tool,.deck-card.on,.listen-list,.truth-card{animation:none}
+    .sheet{transition:none}
+  }
+  @media (max-width:560px){
+    .app{padding:0 20px}
+    .mini-clock{display:none}
+    h1{font-size:31px}
+    h2{font-size:27px}
+    .card{padding:20px}
+    .sleep-card{padding:4px 20px}
+    .deck-card{padding:24px 22px}
+  }
+  /* 矮屏：收紧间距，保证一屏看完 */
+  @media (max-height:780px){
+    .topbar{padding:10px 0 2px}
+    .screen{padding:10px 0 12px}
+    h1{font-size:28px; line-height:1.32}
+    h2{font-size:25px}
+    .sub{margin-top:7px; font-size:14px}
+    .eyebrow{margin-bottom:7px}
+    .sleep-card{margin-top:16px}
+    .sleep-row{padding:11px 0}
+    .clock{font-size:30px}
+    .verdict{padding:11px 0 2px; font-size:14px}
+    .cycles{padding:9px 0 13px}
+    .cycle .t{font-size:17px}
+    .trap{margin-top:12px}
+    .trap p{font-size:13px}
+    .home-actions{margin-top:16px; gap:8px}
+    .home-actions .btn{padding:13px 4px; font-size:14.5px}
+    .truth-link{margin-top:8px; min-height:36px}
+    .stepper,.tool-switch,.platform-seg{margin-top:16px}
+    .panel h3,.tool h3{font-size:19px}
+    .panel .hint{margin-bottom:13px}
+    textarea{min-height:118px}
+    .sealed{padding:14px 8px 4px}
+    .check-item{padding:12px 2px; min-height:50px}
+    .breath-circle{width:min(182px,54vw); height:min(182px,54vw)}
+    .breath-stage{padding:14px 0 4px}
+    .sound-btn{padding:15px 6px 12px}
+    .count-num{font-size:84px; padding-top:6px}
+    .dim-moon{width:76px; height:76px; margin:16px auto 4px}
+    .deck-card{margin-top:16px; min-height:288px; padding:22px}
+    .deck-nav{margin-top:13px}
+    .cat-hint{margin:11px 2px 8px; min-height:0; font-size:13px}
+    .listen-row{padding:9px 0; min-height:50px}
+    .listen-row .t{font-size:15.5px}
+    .segmented button{padding:8px 4px}
+    .cat-pill{min-height:42px; padding:8px 2px; font-size:13.5px}
+    .custom-search{margin-top:12px}
+    .custom-search input{min-height:48px}
+    .search-note{display:none}
+    .lights-top{min-height:36px; padding:6px 16px}
+    .sleep-row{padding:9px 0}
+    input[type="time"]{min-height:42px; font-size:17px}
+    .clock{font-size:28px}
+    .verdict{font-size:13.5px; line-height:1.6}
+    .cycle .d{font-size:11.5px}
+    .trap-btn{padding:8px 15px; font-size:13.5px}
+    .home-actions .btn{padding:12px 4px}
+    .truth-link{min-height:32px; font-size:13px; margin-top:5px}
+    .bottomnav{padding:5px; margin-bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .nav-btn{min-height:48px; padding:5px 2px 4px}
+    .nav-btn svg{width:20px; height:20px}
+  }
+</style>
+</head>
+<body>
+<div id="dimOverlay" aria-hidden="true"></div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
+      晚安
+    </div>
+    <div class="spacer"></div>
+    <div class="mini-clock" id="miniClock">--:--</div>
+    <button class="lights-top open-lights" type="button">熄灯</button>
+  </div>
+
+  <main class="stage" id="stage">
+
+    <!-- ===== 1 现在 ===== -->
+    <section class="screen active" data-name="现在" aria-label="现在">
+      <div class="screen-inner center">
+        <h1>你不是不困，<br>是<span class="hl">舍不得睡</span>。</h1>
+        <p class="sub" id="statusLine">正在看时间…</p>
+
+        <div class="card sleep-card">
+          <div class="sleep-row">
+            <span class="label">现在</span>
+            <span class="clock"><span id="clockHm">--:--</span><span class="clock-sec" id="clockS">:--</span></span>
+          </div>
+          <div class="sleep-row">
+            <label class="label" for="wakeTime">明早起床</label>
+            <input type="time" id="wakeTime" value="07:30">
+          </div>
+          <p class="verdict" id="verdict">算一下你还剩多少觉…</p>
+          <div class="cycles" id="cycles" aria-label="现在睡的起床时间选项"></div>
+        </div>
+
+        <div class="trap">
+          <p>手痒想再刷？<b>明码标价</b>：点一次，扣明早 5 分钟觉。</p>
+          <button class="trap-btn" id="trapBtn" type="button">再刷 5 分钟</button>
+          <div class="trap-count" id="trapCount" style="display:none"></div>
+        </div>
+
+        <div class="home-actions">
+          <button class="btn" type="button" data-go="1">开始关机仪式</button>
+          <button class="btn ghost" type="button" data-go="2">直接助眠</button>
+          <button class="btn ghost" type="button" data-go="4">听点什么</button>
+        </div>
+        <button class="truth-link" id="truthOpen" type="button">为什么我总是舍不得睡？</button>
+      </div>
+    </section>
+
+    <!-- ===== 2 关机仪式 ===== -->
+    <section class="screen" data-name="关机仪式" aria-label="关机仪式">
+      <div class="screen-inner">
+        <div class="eyebrow">02 · 关机仪式</div>
+        <h2>把今天关掉</h2>
+        <p class="sub">三步，一步一屏。写下来、封起来，大脑就不用整夜替你值班。</p>
+
+        <div class="segmented stepper" role="tablist" aria-label="关机步骤">
+          <button class="step-pill on" type="button" data-step="0"><span class="n">第一步</span>安顿明天</button>
+          <button class="step-pill" type="button" data-step="1"><span class="n">第二步</span>清空脑子</button>
+          <button class="step-pill" type="button" data-step="2"><span class="n">第三步</span>身体熄灯</button>
+        </div>
+
+        <div class="panel on" data-panel="0">
+          <div class="card">
+            <h3>明天只做 3 件</h3>
+            <p class="hint">动词 + 产出物，比如「回完那封邮件」。写完，明天不用在床上排练了。</p>
+            <div class="todo-inputs">
+              <div class="todo-row"><span class="n">一</span><input id="todo1" type="text" placeholder="明天第一件" autocomplete="off" aria-label="明天第一件"></div>
+              <div class="todo-row"><span class="n">二</span><input id="todo2" type="text" placeholder="明天第二件" autocomplete="off" aria-label="明天第二件"></div>
+              <div class="todo-row"><span class="n">三</span><input id="todo3" type="text" placeholder="明天第三件" autocomplete="off" aria-label="明天第三件"></div>
+            </div>
+          </div>
+          <div class="panel-nav">
+            <button class="btn" type="button" data-next-step="1">写好了，下一步</button>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="1">
+          <div class="card">
+            <h3>把盘旋的事全倒出来</h3>
+            <p class="hint">没回的消息、没想通的人、没做完的事——不用整理，倒完就封存，明早再打开。</p>
+            <div id="dumpArea">
+              <textarea id="dumpText" placeholder="现在脑子里转的是什么？全写在这里……" aria-label="清空脑子"></textarea>
+            </div>
+            <div class="sealed" id="sealedBox">
+              <div class="seal-stamp">封存</div>
+              <div class="big">已封存。</div>
+              <p id="sealedInfo">这些事今晚由这页替你保管，你不用再想。</p>
+              <div class="center-row">
+                <button class="btn ghost" id="unsealBtn" type="button">还是想补一句</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel-nav">
+            <button class="btn ghost" type="button" data-next-step="0">上一步</button>
+            <button class="btn" id="sealBtn" type="button">封存，今晚不想了</button>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="2">
+          <div class="card">
+            <h3>一项项熄灯</h3>
+            <p class="hint">点一下就算做完。全部熄完，今晚正式下班。</p>
+            <div class="checklist" id="checklist">
+              <button class="check-item" type="button"><span class="box">✓</span><span class="txt">闹钟设好，手机开勿扰 / 静音</span></button>
+              <button class="check-item" type="button"><span class="box">✓</span><span class="txt">短视频和游戏全部退出，不留后台</span></button>
+              <button class="check-item" type="button"><span class="box">✓</span><span class="txt">洗漱、换睡衣、关大灯，只留小灯</span></button>
+              <button class="check-item" type="button"><span class="box">✓</span><span class="txt">喝两口水，明早的衣服放到手边</span></button>
+              <button class="check-item" type="button"><span class="box">✓</span><span class="txt">手机放到够不着的地方充电</span></button>
+            </div>
+            <div class="ritual-bar" aria-hidden="true"><i id="progressBar"></i></div>
+            <div class="ritual-done" id="ritualDone">全部熄完。今晚下班，去助眠舱躺下。</div>
+          </div>
+          <div class="panel-nav">
+            <button class="btn ghost" type="button" data-next-step="1">上一步</button>
+            <button class="btn" type="button" data-go="2">去助眠舱</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3 助眠舱 ===== -->
+    <section class="screen" data-name="助眠舱" aria-label="助眠舱">
+      <div class="screen-inner">
+        <div class="eyebrow">03 · 助眠舱</div>
+        <h2>把身体哄困</h2>
+        <p class="sub">单调重复 + 身体放松。挑一个工具，剩下的交给困意。</p>
+
+        <div class="segmented tool-switch" role="tablist" aria-label="助眠工具">
+          <button class="tool-btn on" type="button" data-tool="breath">呼吸</button>
+          <button class="tool-btn" type="button" data-tool="sound">单调声</button>
+          <button class="tool-btn" type="button" data-tool="count">倒数</button>
+          <button class="tool-btn" type="button" data-tool="dim">渐暗</button>
+        </div>
+
+        <div class="tool on" data-tool-panel="breath">
+          <div class="card">
+            <h3>4-7-8 呼吸</h3>
+            <p class="hint">吸气 4 秒、屏息 7 秒、呼气 8 秒，跟着圆的胀缩走，4 轮就够。</p>
+            <div class="breath-stage">
+              <div class="breath-circle" id="breathCircle">
+                <div>
+                  <div class="breath-word" id="breathWord">准备</div>
+                  <div class="breath-count" id="breathCount"></div>
+                </div>
+              </div>
+            </div>
+            <div class="meta" id="breathMeta">还没开始</div>
+            <div class="center-row"><button class="btn" id="breathBtn" type="button">开始呼吸</button></div>
+          </div>
+        </div>
+
+        <div class="tool" data-tool-panel="sound">
+          <div class="card">
+            <h3>单调声</h3>
+            <p class="hint">声音在本页实时生成，定时自动停下。再点一次正在放的就停。</p>
+            <div class="sound-grid">
+              <button class="sound-btn" type="button" data-sound="rain">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4.5 4.5 0 1 1 .9-8.9A5.5 5.5 0 0 1 18.5 8 3.8 3.8 0 0 1 17.5 15z"/><path d="M8 18.5l-.7 2M12.5 18.5l-.7 2M17 18.5l-.7 2"/></svg>
+                雨声<small>窗外的雨</small>
+              </button>
+              <button class="sound-btn" type="button" data-sound="ocean">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0 3.2-1.5 4.6-.6"/><path d="M2.5 15c2.4-2 4.8-2 7.2 0s4.8 2 7.2 0 3.2-1.5 4.6-.6"/></svg>
+                海浪<small>一涨一落</small>
+              </button>
+              <button class="sound-btn" type="button" data-sound="fan">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c-.4-3 .6-5.4 3-6.4.9 2.5-.4 5.2-3 6.4zM13.6 12c3-.4 5.4.6 6.4 3-2.5.9-5.2-.4-6.4-3zM12 13.6c.4 3-.6 5.4-3 6.4-.9-2.5.4-5.2 3-6.4zM10.4 12c-3 .4-5.4-.6-6.4-3 2.5-.9 5.2.4 6.4 3z"/></svg>
+                风扇<small>棕色噪声</small>
+              </button>
+            </div>
+            <div class="slider-row"><span>音量</span><input type="range" id="volume" min="0" max="100" value="55" aria-label="音量"></div>
+            <div class="segmented timer-seg" id="timerSeg" aria-label="定时停止">
+              <button type="button" data-min="15">15 分钟</button>
+              <button type="button" data-min="30" class="on">30 分钟</button>
+              <button type="button" data-min="45">45 分钟</button>
+              <button type="button" data-min="0">不限时</button>
+            </div>
+            <div class="meta" id="soundMeta">还没放声音。点上面任意一个开始。</div>
+          </div>
+        </div>
+
+        <div class="tool" data-tool-panel="count">
+          <div class="card">
+            <h3>无聊倒数</h3>
+            <p class="hint">从 300 往下数，每 3 秒一个。数错没关系，无聊才是目的。</p>
+            <div class="count-num" id="countNum">300</div>
+            <div class="center-row"><button class="btn ghost" id="countBtn" type="button">开始倒数</button></div>
+          </div>
+        </div>
+
+        <div class="tool" data-tool-panel="dim">
+          <div class="card">
+            <h3>屏幕渐暗</h3>
+            <p class="hint">亮屏是熬夜的帮凶。把这页一点点调暗，眼睛先困，脑子跟着困。</p>
+            <div class="dim-moon" aria-hidden="true"></div>
+            <div class="slider-row"><span>亮</span><input type="range" id="dimSlider" min="0" max="85" value="0" aria-label="屏幕渐暗"><span>暗</span></div>
+            <div class="center-row"><button class="btn ghost" id="dimReset" type="button">恢复亮度</button></div>
+          </div>
+        </div>
+
+        <button class="btn big cabin-lights open-lights" type="button">困了，熄灯</button>
+      </div>
+    </section>
+
+    <!-- ===== 4 邪修助眠法 ===== -->
+    <section class="screen" data-name="邪修助眠法" aria-label="邪修助眠法">
+      <div class="screen-inner">
+        <div class="eyebrow">04 · 邪修助眠法</div>
+        <h2>正经方法没用时</h2>
+        <p class="sub">翻一张试试。每张都标了证据强弱，不吹。</p>
+
+        <div class="deck" id="deck">
+          <article class="deck-card on">
+            <span class="evidence">有研究支持</span>
+            <h3>认知洗牌：给脑子放随机幻灯片</h3>
+            <p class="for">适合：脑子停不下来、反复想同一件事</p>
+            <p>选一个中性词，比如「月亮」。逐个字想无关的画面：「月」→ 月饼、月台、月季……每个画面停 5 秒，<b>千万别连成故事</b>，越无逻辑越好。入睡前大脑本来就放这种随机画面，你只是提前把频道切过去，烦心事就没地方插播了。</p>
+            <p style="margin-top:12px">最后一张卡就是抽词器，可以直接练。</p>
+          </article>
+          <article class="deck-card">
+            <span class="evidence">有研究支持</span>
+            <h3>反向意图：偏不睡</h3>
+            <p class="for">适合：越想睡越焦虑、盯着时间算还能睡几小时</p>
+            <p>躺好，睁着眼睛，认真给自己下任务：<b>「我今晚的任务是保持清醒。」</b>不玩手机、不看书，就安静地醒着。睡不着的焦虑来自「必须睡着」的压力，任务一反转，压力没了着力点，困意反而自己找上门。</p>
+          </article>
+          <article class="deck-card">
+            <span class="evidence">有研究支持</span>
+            <h3>渐进式肌肉放松：先绷紧，再松开</h3>
+            <p class="for">适合：身体紧绷、肩膀脖子一直端着</p>
+            <p>从脚趾开始，一组组来：脚、小腿、大腿、肚子、手、肩膀、脸。每组<b>用力绷紧 5 秒，再突然松开 15 秒</b>，感受那股泄掉的劲。一轮走完，身体会自己告诉大脑「下班了」。</p>
+          </article>
+          <article class="deck-card">
+            <span class="evidence">有研究支持</span>
+            <h3>先热后凉：暖脚、温水澡</h3>
+            <p class="for">适合：手脚冰凉、躺很久身体还是凉的</p>
+            <p>核心体温下降是身体的入睡信号，而散热靠手脚。睡前 1–2 小时洗个温水澡或泡脚 10 分钟，或者穿双袜子暖脚，手脚暖了、热量散出去，<b>身体凉下来，人就困了</b>。别临睡前洗太热的水，那样反而精神。</p>
+          </article>
+          <article class="deck-card">
+            <span class="evidence">CBT-I 核心方法</span>
+            <h3>20 分钟起床重置</h3>
+            <p class="for">适合：躺了很久还是清醒、越躺越烦</p>
+            <p>躺下约 20 分钟还没睡着，别硬熬：<b>起床，去昏暗的地方做件无聊的事</b>（翻纸质书、叠衣服），困意来了再回床。目的是让大脑记住「床 = 睡觉」，而不是「床 = 清醒地焦虑」。别看表估时间，凭感觉就行。</p>
+          </article>
+          <article class="deck-card">
+            <span class="evidence weak">传说版 · 证据弱</span>
+            <h3>军人 2 分钟入睡法</h3>
+            <p class="for">适合：想试个仪式感的，效果随缘</p>
+            <p>传说飞行员靠它 2 分钟睡着、成功率 96%——这个数字没有研究支持，别信。但动作本身没坏处：放松脸部肌肉、肩膀下沉、手臂垂下，呼气时放松胸口和腿，最后想象自己躺在平静湖面的小船上，或者默念「别想了」10 秒。把它当放松练习，别当秒睡保证。</p>
+          </article>
+          <article class="deck-card">
+            <span class="evidence play">直接练 · 认知洗牌</span>
+            <h3 style="text-align:center">抽词器</h3>
+            <div class="shuffle-word" id="shuffleWord">？</div>
+            <div class="shuffle-hint" id="shuffleHint">抽一个中性词，闭上眼睛，跟着提示逐个字想无关画面。每个字 12 秒。</div>
+            <div class="center-row"><button class="btn" id="shuffleBtn" type="button">抽一个词</button></div>
+          </article>
+        </div>
+
+        <div class="deck-nav">
+          <button class="deck-arrow" id="deckPrev" type="button" aria-label="上一张">←</button>
+          <div class="dots" id="deckDots" aria-hidden="true"></div>
+          <button class="deck-arrow" id="deckNext" type="button" aria-label="下一张">→</button>
+        </div>
+        <div class="deck-count" id="deckCount">1 / 7 · 左右滑卡片也可以翻</div>
+
+        <details class="fineprint">
+          <summary>证据说明与提醒</summary>
+          <p style="margin-top:10px">认知洗牌源自认知科学家 Luc Beaudoin 的研究；反向意图与 20 分钟起床重置来自失眠认知行为疗法（CBT-I）体系；温水澡助眠有荟萃分析支持（睡前 1–2 小时、约 40–42.5°C）。这些是助眠技巧，不是治疗：如果每周 3 晚以上睡不好、持续 3 个月并影响白天状态，请去看医生，CBT-I 是首选治疗。</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== 5 听点什么 ===== -->
+    <section class="screen" data-name="听点什么" aria-label="听点什么">
+      <div class="screen-inner">
+        <div class="eyebrow">05 · 听点什么</div>
+        <h2>听着听着就睡了</h2>
+        <p class="sub">选平台、选类型，点一行直接跳到搜索页。</p>
+
+        <div class="segmented platform-seg" id="platformSeg" role="tablist" aria-label="搜索平台">
+          <button type="button" data-platform="bilibili" class="on">哔哩哔哩</button>
+          <button type="button" data-platform="douyin">抖音</button>
+          <button type="button" data-platform="xiaohongshu">小红书</button>
+          <button type="button" data-platform="youtube">YouTube</button>
+        </div>
+
+        <div class="cat-pills" role="tablist" aria-label="内容类型">
+          <button class="cat-pill on" type="button" data-cat="asmr">ASMR</button>
+          <button class="cat-pill" type="button" data-cat="music">音乐</button>
+          <button class="cat-pill" type="button" data-cat="podcast">播客</button>
+          <button class="cat-pill" type="button" data-cat="audiobook">有声读物</button>
+          <button class="cat-pill" type="button" data-cat="course">专业课</button>
+        </div>
+
+        <p class="cat-hint" id="catHint"></p>
+        <div class="listen-list" id="listenList"></div>
+
+        <div class="custom-search">
+          <input id="customQ" type="text" placeholder="自己写个关键词" aria-label="自定义搜索关键词" autocomplete="off">
+          <button class="btn" id="customSearchBtn" type="button">去搜</button>
+        </div>
+        <p class="search-note">挑 1 小时以上的长内容，记得设定时关闭、关掉自动播放——睡着之后下一集的大嗓门开场最毁觉。点击后在新页面打开对应平台的搜索结果；部分平台可能要求登录 App。</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav" aria-label="主要切换">
+    <button class="nav-btn on" type="button" data-go="0">
+      <svg viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>现在
+    </button>
+    <button class="nav-btn" type="button" data-go="1">
+      <svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>关机
+    </button>
+    <button class="nav-btn" type="button" data-go="2">
+      <svg viewBox="0 0 24 24"><path d="M3 8c2.5-2 5-2 7.5 0S15.5 10 18 8s3-1.6 3-1.6"/><path d="M3 14c2.5-2 5-2 7.5 0s5 2 7.5 0 3-1.6 3-1.6"/></svg>助眠舱
+    </button>
+    <button class="nav-btn" type="button" data-go="3">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>邪修
+    </button>
+    <button class="nav-btn" type="button" data-go="4">
+      <svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg>听
+    </button>
+  </nav>
+</div>
+
+<!-- 底部抽屉：真相 / 明早 -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="详情">
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div id="sheetBody"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<!-- 熄灯模式 -->
+<div id="lightsOut" role="dialog" aria-label="熄灯模式">
+  <div>
+    <div class="lo-moon" aria-hidden="true"></div>
+    <div id="loText">明天 3 件已经写好了。<br>脑子里的事已经封存了。<br>现在什么都不用想。</div>
+    <div id="loTimer"></div>
+    <button id="loExit" type="button">还没睡着，回去</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  function pad(n){ return (n<10?"0":"")+n; }
+  function fmtTime(d){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
+  function fmtDur(mins){
+    mins = Math.max(0, Math.round(mins));
+    var h = Math.floor(mins/60), m = mins%60;
+    if(h===0) return m+" 分钟";
+    if(m===0) return h+" 小时";
+    return h+" 小时 "+m+" 分钟";
+  }
+  function buzz(pattern){
+    if(navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive){
+      navigator.vibrate(pattern);
+    }
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast"); el.textContent = msg; el.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- 屏幕切换 ---------- */
+  var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
+  var navBtns = Array.prototype.slice.call(document.querySelectorAll(".nav-btn"));
+  var current = 0;
+  function goTo(idx){
+    idx = Math.max(0, Math.min(screens.length-1, idx));
+    if(idx === current) return;
+    screens.forEach(function(s, i){
+      s.classList.toggle("active", i === idx);
+      if(i === idx) s.scrollTop = 0;
+    });
+    current = idx;
+    navBtns.forEach(function(b, i){ b.classList.toggle("on", i === idx); });
+    buzz(12);
+  }
+  document.querySelectorAll("[data-go]").forEach(function(el){
+    el.addEventListener("click", function(){ goTo(+el.getAttribute("data-go")); });
+  });
+  document.addEventListener("keydown", function(e){
+    var tag = (e.target.tagName || "").toLowerCase();
+    if(tag === "input" || tag === "textarea") return;
+    if(e.key === "ArrowRight") goTo(current+1);
+    if(e.key === "ArrowLeft") goTo(current-1);
+    if(e.key === "Escape"){ closeSheet(); exitLights(); }
+  });
+
+  /* ---------- 滑动切换（牌组内滑牌，其余滑屏） ---------- */
+  var touchX = null, touchY = null, touchInDeck = false, touchBlocked = false;
+  var stage = $("stage");
+  stage.addEventListener("touchstart", function(e){
+    var t = e.changedTouches[0];
+    touchX = t.clientX; touchY = t.clientY;
+    touchInDeck = !!e.target.closest("#deck");
+    touchBlocked = !!e.target.closest("input, textarea, select");
+  }, {passive:true});
+  stage.addEventListener("touchend", function(e){
+    if(touchX === null || touchBlocked) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchX, dy = t.clientY - touchY;
+    touchX = null;
+    if(Math.abs(dx) < 64 || Math.abs(dy) > 70) return;
+    if(touchInDeck && current === 3){ deckGo(deckIdx + (dx < 0 ? 1 : -1)); return; }
+    goTo(current + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+
+  /* ---------- 时钟与睡眠账 ---------- */
+  var wakeInput = $("wakeTime"), lastCycleKey = "";
+  function wakeDate(now){
+    var parts = (wakeInput.value||"07:30").split(":");
+    var d = new Date(now); d.setHours(+parts[0], +parts[1], 0, 0);
+    if(d <= now) d.setDate(d.getDate()+1);
+    return d;
+  }
+  function statusFor(now){
+    var h = now.getHours() + now.getMinutes()/60;
+    if(h>=23 || h<1) return "夜深了。关机仪式走一遍，就可以躺下了。";
+    if(h>=1 && h<4) return "已经过了零点。不是不困，是舍不得。";
+    if(h>=4 && h<7) return "天快亮了。现在睡，还能睡满几个周期。";
+    if(h>=7 && h<12) return "早上好。今晚提前把关机仪式排上。";
+    if(h>=12 && h<18) return "白天先排主动娱乐，今晚不用报复性熬夜。";
+    if(h>=18 && h<21) return "晚上了。21 点后调暗灯光，困意会自己来。";
+    return "快到睡觉时间了。提前一小时放下高刺激内容。";
+  }
+  function renderClock(){
+    var now = new Date();
+    $("clockHm").textContent = fmtTime(now);
+    $("clockS").textContent = ":"+pad(now.getSeconds());
+    $("miniClock").textContent = fmtTime(now);
+    var wake = wakeDate(now);
+    $("statusLine").textContent = statusFor(now);
+    var sleepMins = (wake-now)/60000 - 15;
+    var fullCycles = Math.floor(sleepMins/90);
+    var verdict;
+    if(sleepMins > 720){
+      verdict = "还没到睡觉时间。明早 <b>"+fmtTime(wake)+"</b> 起，今晚提前一小时回来关机。";
+    } else if(sleepMins >= 450){
+      verdict = "现在躺下能睡 <b>"+fmtDur(sleepMins)+"</b>，够 "+fullCycles+" 个完整周期。慢慢来。";
+    } else if(sleepMins >= 360){
+      verdict = "现在躺下能睡 <b>"+fmtDur(sleepMins)+"</b>。够用，但别再拖——每拖半小时少一个周期。";
+    } else if(sleepMins >= 180){
+      verdict = "只剩 <b>"+fmtDur(sleepMins)+"</b> 可睡。别再刷了，现在睡还能睡满整周期。";
+    } else if(sleepMins > 0){
+      verdict = "只剩 <b>"+fmtDur(sleepMins)+"</b>。睡满一个 90 分钟周期，醒来反而清醒。";
+    } else {
+      verdict = "已经过了起床时间。先起床见光，今晚早点关机。";
+    }
+    $("verdict").innerHTML = verdict;
+
+    var key = fmtTime(now) + "|" + wakeInput.value;
+    if(key === lastCycleKey) return;
+    lastCycleKey = key;
+    var bestCycle = 2, bestDiff = 1e9;
+    for(var cyc=1; cyc<=10; cyc++){
+      var tt = new Date(now.getTime() + (15 + cyc*90)*60000);
+      var dd = Math.abs(tt - wake);
+      if(dd < bestDiff){ bestDiff = dd; bestCycle = cyc; }
+    }
+    var startCycle = bestCycle<=1 ? 1 : Math.max(2, Math.min(bestCycle-1, 5));
+    var opts = [startCycle, startCycle+1, startCycle+2, startCycle+3];
+    var html = "", bestIdx = opts.indexOf(bestCycle);
+    opts.forEach(function(c, i){
+      var t = new Date(now.getTime() + (15 + c*90)*60000);
+      html += '<div class="cycle'+(i===bestIdx?" best":"")+'">'
+            + '<div class="t">'+fmtTime(t)+'</div>'
+            + '<div class="d">睡 '+(c*1.5)+' 小时<br>'+c+' 周期'
+            + (i===bestIdx ? ' · 贴近' : '')
+            + '</div></div>';
+    });
+    $("cycles").innerHTML = html;
+  }
+  renderClock();
+  setInterval(renderClock, 1000);
+  wakeInput.addEventListener("change", function(){ lastCycleKey=""; renderClock(); });
+
+  /* ---------- 再刷5分钟 ---------- */
+  var stolen = 0;
+  var trapLines = [
+    "偷了 5 分钟。明早的你替今晚的你买单。",
+    "10 分钟了。这 10 分钟刷到的，明早一条都记不住。",
+    "15 分钟。等于把入睡时间整个推后了一截。",
+    "20 分钟。今晚的自由，正在透支明天的状态。",
+    "25 分钟。停。去写明天 3 件，写完就不想刷了。"
+  ];
+  $("trapBtn").addEventListener("click", function(){
+    stolen += 5;
+    var line = stolen > 25
+      ? "已经偷了 "+stolen+" 分钟。真的停，去走关机仪式。"
+      : trapLines[stolen/5-1];
+    $("trapCount").style.display = "block";
+    $("trapCount").innerHTML = "已偷走 <b>"+stolen+" 分钟</b>。"+line;
+    buzz(30);
+  });
+
+  /* ---------- 关机仪式分步 ---------- */
+  var stepPills = Array.prototype.slice.call(document.querySelectorAll(".step-pill"));
+  var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
+  var todoIds = ["todo1","todo2","todo3"];
+  var sealed = false;
+  function goStep(idx){
+    stepPills.forEach(function(p, i){ p.classList.toggle("on", i === idx); });
+    panels.forEach(function(p, i){ p.classList.toggle("on", i === idx); });
+    refreshStepDone();
+  }
+  function refreshStepDone(){
+    var todosDone = todoIds.some(function(id){ return $(id).value.trim(); });
+    var checkDone = items.length && items.every(function(el){ return el.classList.contains("done"); });
+    stepPills[0].classList.toggle("done", todosDone);
+    stepPills[1].classList.toggle("done", sealed);
+    stepPills[2].classList.toggle("done", !!checkDone);
+  }
+  stepPills.forEach(function(p){
+    p.addEventListener("click", function(){ goStep(+p.getAttribute("data-step")); });
+  });
+  document.querySelectorAll("[data-next-step]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var target = +b.getAttribute("data-next-step");
+      if(target === 1 && !todoIds.some(function(id){ return $(id).value.trim(); })){
+        toast("先随便写一件也行，空着脑子会继续排练。");
+      }
+      goStep(target);
+    });
+  });
+  todoIds.forEach(function(id){
+    $(id).addEventListener("input", refreshStepDone);
+  });
+
+  /* ---------- 封存脑子 ---------- */
+  $("sealBtn").addEventListener("click", function(){
+    if(sealed){ goStep(2); return; }
+    var txt = $("dumpText").value.trim();
+    sealed = true;
+    $("dumpArea").style.display = "none";
+    $("sealedBox").style.display = "block";
+    $("sealedInfo").textContent = txt
+      ? "一共 "+txt.length+" 个字，已经封好。今晚由这页替你保管，明早再打开。"
+      : "脑子里没什么盘旋的，很好。今晚由这页替你值班，你安心睡。";
+    $("sealBtn").textContent = "下一步：身体熄灯";
+    refreshStepDone();
+    buzz([30,50,30]);
+    toast("封存好了。今晚不用再想这些事。");
+  });
+  $("unsealBtn").addEventListener("click", function(){
+    sealed = false;
+    $("dumpArea").style.display = "block";
+    $("sealedBox").style.display = "none";
+    $("sealBtn").textContent = "封存，今晚不想了";
+    refreshStepDone();
+    $("dumpText").focus();
+  });
+
+  /* ---------- 身体关机清单 ---------- */
+  var items = Array.prototype.slice.call(document.querySelectorAll(".check-item"));
+  function syncProgress(){
+    var done = items.filter(function(el){ return el.classList.contains("done"); }).length;
+    $("progressBar").style.width = (done/items.length*100)+"%";
+    var all = done === items.length;
+    $("ritualDone").style.display = all ? "block" : "none";
+    if(all){ toast("全部熄完。今晚下班。"); buzz([40,60,40]); }
+    refreshStepDone();
+  }
+  items.forEach(function(el){
+    el.addEventListener("click", function(){ el.classList.toggle("done"); syncProgress(); });
+  });
+
+  /* ---------- 助眠舱工具切换 ---------- */
+  var toolBtns = Array.prototype.slice.call(document.querySelectorAll(".tool-btn"));
+  var toolPanels = Array.prototype.slice.call(document.querySelectorAll("[data-tool-panel]"));
+  toolBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var tool = b.getAttribute("data-tool");
+      toolBtns.forEach(function(x){ x.classList.toggle("on", x === b); });
+      toolPanels.forEach(function(p){ p.classList.toggle("on", p.getAttribute("data-tool-panel") === tool); });
+    });
+  });
+
+  /* ---------- 4-7-8 呼吸 ---------- */
+  var breathTimer = null, breathRound = 0, breathPhase = 0;
+  var phases = [
+    {word:"吸气", secs:4, scale:1.0},
+    {word:"屏息", secs:7, scale:1.0},
+    {word:"呼气", secs:8, scale:0.74}
+  ];
+  function runPhase(){
+    var p = phases[breathPhase];
+    var circle = $("breathCircle");
+    circle.style.transitionDuration = p.secs+"s";
+    circle.style.transform = "scale("+p.scale+")";
+    $("breathWord").textContent = p.word;
+    var left = p.secs;
+    $("breathCount").textContent = left+" 秒";
+    $("breathMeta").textContent = "第 "+(breathRound+1)+" 轮 · 共 4 轮";
+    breathTimer = setInterval(function(){
+      left--;
+      if(left > 0){ $("breathCount").textContent = left+" 秒"; return; }
+      clearInterval(breathTimer);
+      breathPhase++;
+      if(breathPhase >= phases.length){
+        breathPhase = 0; breathRound++;
+        if(breathRound >= 4){ stopBreath(true); return; }
+      }
+      runPhase();
+    }, 1000);
+  }
+  function stopBreath(finished){
+    if(breathTimer) clearInterval(breathTimer);
+    breathTimer = null; breathRound = 0; breathPhase = 0;
+    var circle = $("breathCircle");
+    circle.style.transitionDuration = "1.2s";
+    circle.style.transform = "scale(.74)";
+    $("breathWord").textContent = finished ? "困了" : "准备";
+    $("breathCount").textContent = "";
+    $("breathMeta").textContent = finished
+      ? "4 轮做完。身体已经慢下来了，可以熄灯了。"
+      : "停下了。想继续随时再开始。";
+    $("breathBtn").textContent = "开始呼吸";
+    if(finished) toast("呼吸做完。点下面熄灯吧。");
+  }
+  $("breathBtn").addEventListener("click", function(){
+    if(breathTimer){ stopBreath(false); return; }
+    breathRound = 0; breathPhase = 0;
+    $("breathBtn").textContent = "停下";
+    runPhase();
+  });
+
+  /* ---------- 单调声（WebAudio 实时生成） ---------- */
+  var audioCtx = null, masterGain = null, currentNodes = [], currentSound = null, fadeTimer = null, stopAt = null;
+  var timerMins = 30;
+  var soundNames = {rain:"雨声", ocean:"海浪", fan:"风扇声"};
+  function noiseBuffer(brown){
+    var len = audioCtx.sampleRate * 4;
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buf.getChannelData(0), last = 0;
+    for(var i=0;i<len;i++){
+      var white = Math.random()*2-1;
+      if(brown){ last = (last + 0.02*white) / 1.02; data[i] = last * 3.2; }
+      else { data[i] = white * 0.55; }
+    }
+    return buf;
+  }
+  function stopSound(fadeSecs){
+    if(!audioCtx || !currentSound){ currentSound = null; return; }
+    var t = audioCtx.currentTime;
+    masterGain.gain.cancelScheduledValues(t);
+    masterGain.gain.setValueAtTime(masterGain.gain.value, t);
+    masterGain.gain.linearRampToValueAtTime(0.0001, t + (fadeSecs||0.6));
+    var nodes = currentNodes.slice();
+    setTimeout(function(){ nodes.forEach(function(n){ try{ n.stop ? n.stop() : n.disconnect(); }catch(e){} }); }, ((fadeSecs||0.6)+0.2)*1000);
+    currentNodes = []; currentSound = null; stopAt = null;
+    if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
+    document.querySelectorAll(".sound-btn").forEach(function(b){ b.classList.remove("on"); });
+    $("soundMeta").textContent = "声音停了。安静也是一种单调。";
+  }
+  function startSound(kind){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC){ $("soundMeta").textContent = "这个浏览器不支持生成声音，换呼吸或倒数吧。"; return; }
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.connect(audioCtx.destination);
+    }
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    if(currentSound) stopSound(0.3);
+    var vol = $("volume").value/100 * 0.5;
+    var t = audioCtx.currentTime;
+    masterGain.gain.cancelScheduledValues(t);
+    masterGain.gain.setValueAtTime(0.0001, t);
+    masterGain.gain.linearRampToValueAtTime(Math.max(vol,0.001), t+1.6);
+    var src = audioCtx.createBufferSource();
+    var filter = audioCtx.createBiquadFilter();
+    var gain = audioCtx.createGain();
+    currentNodes = [src, filter, gain];
+    if(kind === "rain"){
+      src.buffer = noiseBuffer(false); src.loop = true;
+      filter.type = "lowpass"; filter.frequency.value = 1100;
+      gain.gain.value = 0.8;
+      var patter = audioCtx.createBufferSource();
+      patter.buffer = noiseBuffer(false); patter.loop = true; patter.playbackRate.value = 0.7;
+      var pf = audioCtx.createBiquadFilter(); pf.type = "bandpass"; pf.frequency.value = 3200;
+      var pg = audioCtx.createGain(); pg.gain.value = 0.10;
+      patter.connect(pf); pf.connect(pg); pg.connect(masterGain);
+      patter.start(); currentNodes.push(patter, pf, pg);
+    } else if(kind === "ocean"){
+      src.buffer = noiseBuffer(true); src.loop = true;
+      filter.type = "lowpass"; filter.frequency.value = 620;
+      gain.gain.value = 0.55;
+      var lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.09;
+      var lfoGain = audioCtx.createGain(); lfoGain.gain.value = 0.32;
+      lfo.connect(lfoGain); lfoGain.connect(gain.gain);
+      var lfo2 = audioCtx.createOscillator(); lfo2.frequency.value = 0.07;
+      var lfo2Gain = audioCtx.createGain(); lfo2Gain.gain.value = 260;
+      lfo2.connect(lfo2Gain); lfo2Gain.connect(filter.frequency);
+      lfo.start(); lfo2.start(); currentNodes.push(lfo, lfoGain, lfo2, lfo2Gain);
+    } else {
+      src.buffer = noiseBuffer(true); src.loop = true;
+      filter.type = "lowpass"; filter.frequency.value = 420;
+      gain.gain.value = 0.9;
+    }
+    src.connect(filter); filter.connect(gain); gain.connect(masterGain);
+    src.start();
+    currentSound = kind;
+    document.querySelectorAll(".sound-btn").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-sound")===kind);
+    });
+    if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
+    if(timerMins > 0){
+      stopAt = Date.now() + timerMins*60000;
+      $("soundMeta").textContent = "正在放"+soundNames[kind]+"，"+timerMins+" 分钟后自动停下。把手机放远，听着就行。";
+      fadeTimer = setInterval(function(){
+        var leftMs = stopAt - Date.now();
+        if(leftMs <= 0){ stopSound(4); return; }
+        $("soundMeta").textContent = "正在放"+soundNames[currentSound]+"，还剩约 "+Math.ceil(leftMs/60000)+" 分钟自动停下。";
+      }, 15000);
+    } else {
+      stopAt = null;
+      $("soundMeta").textContent = "正在放"+soundNames[kind]+"，不限时。或者改成定时，睡着了它会自己停。";
+    }
+  }
+  document.querySelectorAll(".sound-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var kind = btn.getAttribute("data-sound");
+      if(currentSound === kind) stopSound(0.8);
+      else startSound(kind);
+    });
+  });
+  $("volume").addEventListener("input", function(){
+    if(audioCtx && masterGain && currentSound){
+      masterGain.gain.setTargetAtTime(this.value/100*0.5, audioCtx.currentTime, 0.15);
+    }
+  });
+  document.querySelectorAll("#timerSeg button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll("#timerSeg button").forEach(function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      timerMins = +btn.getAttribute("data-min");
+      if(currentSound) startSound(currentSound);
+    });
+  });
+
+  /* ---------- 无聊倒数 ---------- */
+  var countTimer = null, countVal = 300;
+  $("countBtn").addEventListener("click", function(){
+    if(countTimer){
+      clearInterval(countTimer); countTimer = null;
+      this.textContent = "继续倒数";
+      return;
+    }
+    this.textContent = "停下";
+    countTimer = setInterval(function(){
+      countVal--;
+      if(countVal < 0) countVal = 300;
+      var el = $("countNum");
+      el.style.opacity = "0.25";
+      setTimeout(function(){ el.textContent = countVal; el.style.opacity = "1"; }, 400);
+    }, 3000);
+  });
+
+  /* ---------- 屏幕渐暗 ---------- */
+  $("dimSlider").addEventListener("input", function(){
+    $("dimOverlay").style.opacity = this.value/100;
+  });
+  $("dimReset").addEventListener("click", function(){
+    $("dimSlider").value = 0;
+    $("dimOverlay").style.opacity = 0;
+  });
+
+  /* ---------- 邪修牌组 ---------- */
+  var deckCards = Array.prototype.slice.call(document.querySelectorAll(".deck-card"));
+  var deckIdx = 0;
+  var dotsHtml = "";
+  deckCards.forEach(function(){ dotsHtml += "<i></i>"; });
+  $("deckDots").innerHTML = dotsHtml;
+  var deckDots = Array.prototype.slice.call($("deckDots").children);
+  function deckGo(idx){
+    idx = Math.max(0, Math.min(deckCards.length-1, idx));
+    var fromLeft = idx < deckIdx;
+    deckIdx = idx;
+    deckCards.forEach(function(c, i){
+      c.classList.toggle("on", i === idx);
+      c.classList.toggle("from-left", i === idx && fromLeft);
+    });
+    deckDots.forEach(function(d, i){ d.classList.toggle("on", i === idx); });
+    $("deckCount").textContent = (idx+1)+" / "+deckCards.length+" · 左右滑卡片也可以翻";
+    $("deckPrev").disabled = idx === 0;
+    $("deckNext").disabled = idx === deckCards.length-1;
+    buzz(10);
+  }
+  $("deckPrev").addEventListener("click", function(){ deckGo(deckIdx-1); });
+  $("deckNext").addEventListener("click", function(){ deckGo(deckIdx+1); });
+  deckGo(0);
+
+  /* ---------- 认知洗牌抽词器 ---------- */
+  var shuffleWords = ["月亮","苹果","椅子","河流","帽子","楼梯","雨伞","铅笔","云朵","砖头","帆船","雪人","茶杯","风筝","灯塔","蘑菇","钥匙","西瓜","火车","贝壳"];
+  var shuffleTimer = null;
+  $("shuffleBtn").addEventListener("click", function(){
+    if(shuffleTimer){ clearInterval(shuffleTimer); shuffleTimer = null; }
+    var word = shuffleWords[Math.floor(Math.random()*shuffleWords.length)];
+    var chars = word.split("");
+    $("shuffleWord").textContent = word;
+    this.textContent = "换一个词";
+    var idx = 0;
+    function showChar(){
+      if(idx >= chars.length){
+        $("shuffleHint").textContent = "一轮想完了。还醒着就再抽一个，或者直接熄灯。";
+        clearInterval(shuffleTimer); shuffleTimer = null;
+        return;
+      }
+      $("shuffleHint").textContent = "闭上眼睛：想几个「"+chars[idx]+"」开头的东西，画面一个个闪过，别连成故事。";
+      idx++;
+    }
+    showChar();
+    shuffleTimer = setInterval(showChar, 12000);
+  });
+
+  /* ---------- 听点什么：五类内容，搜索跳转 ---------- */
+  var platform = "bilibili";
+  var searchUrls = {
+    bilibili: function(q){ return "https://search.bilibili.com/all?keyword=" + encodeURIComponent(q); },
+    douyin: function(q){ return "https://www.douyin.com/search/" + encodeURIComponent(q) + "?type=video"; },
+    xiaohongshu: function(q){ return "https://www.xiaohongshu.com/search_result?keyword=" + encodeURIComponent(q); },
+    youtube: function(q){ return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); }
+  };
+  var listenData = {
+    asmr: {
+      hint: "耳语、敲击、雨声——没有情节，只有重复的小声音。脑子停不下来时最管用。",
+      items: [
+        ["ASMR 助眠", "ASMR 助眠 长时间", "综合 · 先从长视频开始"],
+        ["耳语助眠", "ASMR 耳语 助眠", "轻声说话 · 像有人陪着"],
+        ["敲击助眠", "ASMR 敲击 助眠", "敲木头、敲玻璃 · 节奏稳定"],
+        ["雨声 ASMR", "雨声 ASMR 助眠", "雨 + 轻声 · 双重单调"],
+        ["理发店 ASMR", "ASMR 理发店 助眠", "剪刀声 · 经典催眠场景"],
+        ["白噪音 · 长时间", "助眠白噪音 长时间", "纯背景声 · 整夜不用管"]
+      ]
+    },
+    music: {
+      hint: "选无歌词、节奏慢、你已经听熟的。歌词会勾着脑子跟唱，熟音乐不会制造悬念。",
+      items: [
+        ["钢琴助眠", "钢琴助眠 纯音乐 长时间", "钢琴 · 无歌词，节奏慢"],
+        ["Lo-fi 睡眠音乐", "lofi 睡眠音乐 长时间", "Lo-fi · 重复的鼓点很催眠"],
+        ["古典音乐助眠", "古典音乐 助眠 弦乐", "弦乐 · 挑慢板乐章听"],
+        ["爵士助眠", "爵士助眠 纯音乐", "爵士 · 低音量刚好"],
+        ["环境音乐", "环境音乐 睡眠 ambient", "Ambient · 几乎没有旋律"],
+        ["古筝助眠", "古筝助眠 纯音乐", "古筝 · 东方慢节奏"]
+      ]
+    },
+    podcast: {
+      hint: "选声音平稳、情节弱、听漏了也不心疼的。熟悉的声音本身就是安全感。",
+      items: [
+        ["睡前故事播客", "睡前故事 播客", "故事 · 情节越平越好"],
+        ["历史播客", "历史播客 睡前听", "历史 · 熟悉的朝代更催眠"],
+        ["读书播客", "读书播客 睡前", "读书 · 听过的内容最好"],
+        ["冷知识播客", "冷知识 播客", "冷知识 · 不用记，听个响"],
+        ["冥想引导", "冥想引导 睡眠 播客", "引导 · 身体扫描、呼吸"],
+        ["文化访谈长谈", "文化访谈 播客 长时间", "访谈 · 声音平稳的长谈"]
+      ]
+    },
+    audiobook: {
+      hint: "读过的书最催眠：没有悬念，不怕错过，断在哪里都不心疼。别开新坑。",
+      items: [
+        ["长篇有声书", "有声书 睡前听 长时间", "长篇 · 慢慢听，不赶进度"],
+        ["名著朗读", "名著有声书 朗读", "名著 · 读过的最催眠"],
+        ["散文朗读", "散文朗读 助眠", "散文 · 没有悬念"],
+        ["童话故事", "童话故事 有声书 睡前", "童话 · 结局早就知道"],
+        ["人物传记", "传记有声书 朗读", "传记 · 慢慢听一个人的一生"],
+        ["诗词朗读", "诗词朗读 睡前", "诗词 · 短、慢、重复"]
+      ]
+    },
+    course: {
+      hint: "枯燥专业课：听课犯困不是你的错，是单调的声音本来就催眠。越听不懂，效果越好。",
+      items: [
+        ["高等数学", "高等数学 讲解 全集", "高数 · 经典催眠课"],
+        ["线性代数", "线性代数 课程 讲解", "线代 · 矩阵越听越困"],
+        ["宋浩高数催眠版", "宋浩 高数 催眠", "宋浩 · 声音平稳，广受好评"],
+        ["大学物理", "大学物理 讲解 全集", "物理 · 公式念经"],
+        ["量子力学", "量子力学 入门 讲座", "量子 · 听不懂是正常的"],
+        ["西方哲学史", "西方哲学史 讲座", "哲学史 · 慢慢讲，慢慢困"]
+      ]
+    }
+  };
+  function goSearch(q){
+    q = (q || "").trim();
+    if(!q){ toast("先写个关键词，或者点上面现成的。"); return; }
+    window.open(searchUrls[platform](q), "_blank", "noopener");
+  }
+  function renderListen(cat){
+    var data = listenData[cat];
+    $("catHint").textContent = data.hint;
+    var list = $("listenList");
+    list.innerHTML = "";
+    data.items.forEach(function(item){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "listen-row";
+      var grow = document.createElement("span"); grow.className = "grow";
+      var t = document.createElement("span"); t.className = "t"; t.textContent = item[0];
+      var d = document.createElement("span"); d.className = "d"; d.textContent = item[2];
+      grow.appendChild(t); grow.appendChild(d);
+      var chev = document.createElement("span"); chev.className = "chev"; chev.textContent = "›";
+      btn.appendChild(grow); btn.appendChild(chev);
+      btn.addEventListener("click", function(){ goSearch(item[1]); });
+      list.appendChild(btn);
+    });
+    /* 重新触发入场动画 */
+    list.style.animation = "none";
+    void list.offsetWidth;
+    list.style.animation = "";
+  }
+  document.querySelectorAll("#platformSeg button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll("#platformSeg button").forEach(function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      platform = btn.getAttribute("data-platform");
+    });
+  });
+  document.querySelectorAll(".cat-pill").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".cat-pill").forEach(function(b){ b.classList.toggle("on", b === btn); });
+      renderListen(btn.getAttribute("data-cat"));
+      buzz(10);
+    });
+  });
+  renderListen("asmr");
+  $("customSearchBtn").addEventListener("click", function(){ goSearch($("customQ").value); });
+  $("customQ").addEventListener("keydown", function(e){
+    if(e.key === "Enter") goSearch(this.value);
+  });
+
+  /* ---------- 底部抽屉：真相 / 明早 ---------- */
+  var sheet = $("sheet"), backdrop = $("sheetBackdrop");
+  function openSheet(html){
+    $("sheetBody").innerHTML = html;
+    sheet.classList.add("open");
+    backdrop.classList.add("open");
+  }
+  function closeSheet(){
+    sheet.classList.remove("open");
+    backdrop.classList.remove("open");
+  }
+  backdrop.addEventListener("click", closeSheet);
+
+  var truths = [
+    {t:"「这是我唯一自己的时间」",
+     p:"白天被工作、消息、家务占满，只有深夜没人找你。所以你不是在玩手机，是在<b>守住自由</b>。",
+     f:"解法：白天先排 30 分钟主动娱乐，写进日程、理直气壮玩。自由不用靠熬夜偷。"},
+    {t:"「一睡，明天就来了」",
+     p:"怕的不是明天，是<b>明天没安排好</b>。脑子在床上反复排练开会、交差、回消息，越排练越清醒。",
+     f:"解法：关机仪式第一步，明天只写 3 件。安排好了，明天就不可怕了。"},
+    {t:"「我还没困」",
+     p:"刷短视频是高刺激，越刷越精神，还误以为自己不困。其实身体早就困了，是<b>大脑被吊着</b>。",
+     f:"解法：换成单调刺激——呼吸、雨声、倒数。无聊 10 分钟，困意自己浮上来。"}
+  ];
+  var truthIdx = 0;
+  function renderTruth(){
+    var item = truths[truthIdx];
+    openSheet(
+      '<div class="truth-card">'
+      + '<div class="eyebrow">舍不得睡的真相 · '+(truthIdx+1)+' / '+truths.length+'</div>'
+      + '<h3>'+item.t+'</h3>'
+      + '<p>'+item.p+'</p>'
+      + '<p class="fix">'+item.f+'</p>'
+      + '<div class="panel-nav">'
+      + (truthIdx < truths.length-1
+          ? '<button class="btn" type="button" id="truthNext">下一条</button>'
+          : '<button class="btn" type="button" id="truthGo">去走关机仪式</button>')
+      + '</div></div>'
+    );
+    var next = $("truthNext");
+    if(next) next.addEventListener("click", function(){ truthIdx++; renderTruth(); });
+    var go = $("truthGo");
+    if(go) go.addEventListener("click", function(){ closeSheet(); goTo(1); });
+  }
+  $("truthOpen").addEventListener("click", function(){ truthIdx = 0; renderTruth(); });
+
+  function openMorning(){
+    var wake = wakeDate(new Date());
+    var vals = todoIds.map(function(id){ return $(id).value.trim(); });
+    var list = vals.map(function(v, i){
+      return v
+        ? '<li><span class="n">'+(i+1)+'</span><span class="mv"></span></li>'
+        : '<li class="empty"><span class="n">'+(i+1)+'</span><span>'+(i===0?"还没写——关机仪式第一步补上":"还没写")+'</span></li>';
+    }).join("");
+    openSheet(
+      '<div class="eyebrow">明早见</div>'
+      + '<h3>明早 '+fmtTime(wake)+' 起床，只做这 3 件</h3>'
+      + '<p class="hint">今晚写下的，明早照着做，不用重新想。'
+      + (sealed ? '脑子里的事已经封存。' : '脑子还没封存，熄灯前可以先去清空。') + '</p>'
+      + '<ul class="morning-list">'+list+'</ul>'
+      + '<button class="btn big" type="button" id="lightsBtn">真的熄灯</button>'
+      + '<div class="center-row"><button class="btn ghost" type="button" id="sheetClose">再等一会儿</button></div>'
+    );
+    var filled = vals.filter(Boolean);
+    var slots = sheet.querySelectorAll(".mv");
+    filled.forEach(function(v, i){ if(slots[i]) slots[i].textContent = v; });
+    $("lightsBtn").addEventListener("click", function(){ closeSheet(); startLights(); });
+    $("sheetClose").addEventListener("click", closeSheet);
+  }
+  document.querySelectorAll(".open-lights").forEach(function(b){
+    b.addEventListener("click", openMorning);
+  });
+
+  /* ---------- 熄灯模式 ---------- */
+  var loTimer = null, loStart = null;
+  var loLines = [
+    "明天 3 件已经写好了。<br>脑子里的事已经封存了。<br>现在什么都不用想。",
+    "呼吸放慢。<br>肩膀放下来。<br>下巴松开。",
+    "今天已经结束了。<br>没做完的，明天再说。<br>你已经做得够多了。",
+    "听着雨声，或者安静。<br>困意会自己浮上来。<br>晚安。"
+  ];
+  function startLights(){
+    var todos = todoIds.map(function(id){ return $(id).value.trim(); }).filter(Boolean);
+    loLines[0] = todos.length
+      ? "明天只做 "+todos.length+" 件，已经写好了。<br>脑子里的事已经封存了。<br>现在什么都不用想。"
+      : "明天还没写，也没关系。<br>先睡，明早再想。<br>现在什么都不用想。";
+    $("lightsOut").classList.add("open");
+    loStart = Date.now();
+    var idx = 0;
+    $("loText").innerHTML = loLines[0];
+    $("loText").style.opacity = "1";
+    $("loTimer").textContent = "";
+    if(loTimer) clearInterval(loTimer);
+    loTimer = setInterval(function(){
+      var secs = Math.floor((Date.now()-loStart)/1000);
+      $("loTimer").textContent = "已熄灯 "+Math.floor(secs/60)+" 分 "+pad(secs%60)+" 秒";
+      if(secs > 0 && secs % 24 === 0){
+        idx = Math.min(idx+1, loLines.length-1);
+        var el = $("loText");
+        el.style.opacity = "0";
+        setTimeout(function(){ el.innerHTML = loLines[idx]; el.style.opacity = "1"; }, 1200);
+      }
+    }, 1000);
+    buzz(40);
+  }
+  function exitLights(){
+    $("lightsOut").classList.remove("open");
+    if(loTimer){ clearInterval(loTimer); loTimer = null; }
+  }
+  $("loExit").addEventListener("click", function(e){ e.stopPropagation(); exitLights(); });
+  $("lightsOut").addEventListener("click", exitLights);
+})();
+</script>
+</body>
+</html>
